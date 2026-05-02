@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply min-h-screen;
+  }
+
+  body {
+    @apply font-sans text-slate-900 antialiased relative overflow-x-hidden;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899, #06b6d4);
+    background-size: 300% 300%;
+    animation: bg-pan 18s ease-in-out infinite;
+  }
+
+  /* soft floating blobs behind the content */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    width: 38rem;
+    height: 38rem;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    background: radial-gradient(circle, #ffffff 0%, transparent 70%);
+    top: -10rem;
+    left: -10rem;
+    animation: blob-a 20s ease-in-out infinite;
+  }
+  body::after {
+    background: radial-gradient(circle, #fde68a 0%, transparent 70%);
+    bottom: -12rem;
+    right: -8rem;
+    animation: blob-b 24s ease-in-out infinite;
+  }
+
+  code {
+    @apply rounded-md px-1.5 py-0.5 text-[0.85em] bg-slate-900/10 text-slate-900;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      monospace;
+  }
+}
+
+@layer components {
+  /* Glass-morphism card */
+  .card {
+    @apply relative rounded-2xl border border-white/55 bg-white/70 p-5 sm:p-6
+           shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)]
+           backdrop-blur-xl backdrop-saturate-150
+           transition-transform duration-300 ease-out
+           hover:-translate-y-0.5
+           hover:shadow-[0_28px_60px_-22px_rgba(15,23,42,0.45)];
+  }
+
+  /* Animated gradient title text */
+  .title-shimmer {
+    background: linear-gradient(
+      90deg,
+      #ffffff 0%,
+      #fde68a 35%,
+      #ffffff 70%,
+      #c7d2fe 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: title-shimmer 6s ease-in-out infinite;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Buttons */
+  .btn {
+    @apply relative inline-flex items-center justify-center
+           overflow-hidden isolate
+           rounded-xl border border-transparent
+           px-4 py-2 text-sm font-semibold tracking-wide
+           transition-[transform,box-shadow,filter,background] duration-200 ease-out
+           hover:-translate-y-0.5 hover:brightness-110
+           active:translate-y-0 active:scale-[.97] active:brightness-95
+           focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70
+           disabled:cursor-not-allowed disabled:opacity-55 disabled:saturate-50
+           disabled:translate-y-0 disabled:hover:brightness-100;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+    z-index: -1;
+  }
+  .btn:hover:not(:disabled)::before {
+    transform: translateX(120%);
+  }
+
+  .btn-primary {
+    @apply text-white
+           bg-gradient-to-br from-indigo-600 to-violet-600
+           shadow-[0_8px_18px_-8px_rgba(99,102,241,.55),inset_0_1px_0_rgba(255,255,255,.25)]
+           hover:shadow-[0_14px_28px_-10px_rgba(99,102,241,.6),inset_0_1px_0_rgba(255,255,255,.3)];
+  }
+
+  .btn-ghost {
+    @apply bg-white/65 text-indigo-600 border-indigo-500/25
+           shadow-[0_4px_12px_-6px_rgba(15,23,42,.25)]
+           hover:bg-white/90 hover:border-indigo-500/45;
+  }
+
+  .btn-danger {
+    @apply text-white
+           bg-gradient-to-br from-rose-500 to-rose-700
+           shadow-[0_8px_18px_-8px_rgba(225,29,72,.45),inset_0_1px_0_rgba(255,255,255,.25)]
+           hover:shadow-[0_14px_28px_-10px_rgba(225,29,72,.5),inset_0_1px_0_rgba(255,255,255,.3)];
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  /* Inputs */
+  .field {
+    @apply w-full min-w-[8rem] rounded-xl border border-slate-900/10 bg-white/85
+           px-3.5 py-2.5 text-[0.95rem] text-slate-900
+           transition-[border-color,box-shadow,transform] duration-200 ease-out
+           hover:border-indigo-400/50
+           focus:border-indigo-500 focus:outline-none
+           focus:shadow-[0_0_0_4px_rgba(99,102,241,.45)]
+           focus:-translate-y-px;
+  }
+
+  /* Pill labels */
+  .label-cap {
+    @apply text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-slate-500;
+  }
+
+  /* Toast container — fixed bottom-right stack */
+  .toast-stack {
+    @apply fixed z-50 bottom-5 right-5 flex flex-col gap-3 items-end
+           pointer-events-none
+           max-w-[min(92vw,22rem)];
+  }
+
+  /* Single toast */
+  .toast {
+    @apply pointer-events-auto relative flex items-start gap-3
+           rounded-xl border bg-white/90 backdrop-blur-xl
+           pl-4 pr-9 py-3 text-sm font-medium
+           shadow-[0_18px_40px_-18px_rgba(15,23,42,.45)]
+           animate-toast-in;
+  }
+  .toast::before {
+    content: "";
+    @apply absolute left-0 top-2 bottom-2 w-1 rounded-full;
+  }
+  .toast-ok {
+    @apply text-emerald-900 border-emerald-300/60;
+  }
+  .toast-ok::before {
+    @apply bg-gradient-to-b from-emerald-400 to-emerald-600;
+  }
+  .toast-error {
+    @apply text-rose-900 border-rose-300/60;
+  }
+  .toast-error::before {
+    @apply bg-gradient-to-b from-rose-400 to-rose-600;
+  }
+  .toast-icon {
+    @apply mt-0.5 flex h-5 w-5 flex-none items-center justify-center
+           rounded-full text-white text-xs font-bold;
+  }
+  .toast-ok .toast-icon {
+    @apply bg-emerald-500;
+  }
+  .toast-error .toast-icon {
+    @apply bg-rose-500;
+  }
+  .toast-close {
+    @apply absolute top-2 right-2 inline-flex h-6 w-6 items-center justify-center
+           rounded-md text-slate-500 hover:text-slate-900
+           hover:bg-slate-900/5 transition-colors;
+  }
+
+  .toast-leaving {
+    animation: toast-out .25s ease forwards !important;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    @apply fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-sm
+           animate-backdrop-in flex items-center justify-center p-4;
+  }
+  .modal {
+    @apply relative w-full max-w-sm rounded-2xl border border-white/55
+           bg-white/85 backdrop-blur-xl backdrop-saturate-150
+           p-5 shadow-[0_30px_70px_-20px_rgba(15,23,42,.55)]
+           animate-modal-in;
+  }
+  .modal-title {
+    @apply text-base font-bold tracking-tight text-slate-900;
+  }
+  .modal-body {
+    @apply mt-2 text-sm text-slate-600;
+  }
+  .modal-actions {
+    @apply mt-5 flex justify-end gap-2;
+  }
+
+  /* Spinner */
+  .spinner {
+    @apply inline-block h-[1.1rem] w-[1.1rem] rounded-full
+           border-2 border-indigo-500/25 border-t-indigo-600 animate-spin;
+  }
+
+  /* Quantity pill */
+  .qty-pill {
+    @apply inline-flex items-center justify-center min-w-[2.4rem]
+           rounded-full bg-indigo-500/10 px-2.5 py-1
+           text-xs font-semibold tracking-wide text-indigo-700 tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

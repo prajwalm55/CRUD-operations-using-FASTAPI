@@ -1,0 +1,42 @@
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Python ---
+myenv/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node / React ---
+frontend/node_modules/
+frontend/build/
+frontend/coverage/
+frontend/.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp.*
+
+# --- Local env files (commit only .env.example) ---
+.env
+.env.local
+.env.*.local
+# keep frontend/.env.development (project port config) and frontend/.env.example
+!frontend/.env.development
+!frontend/.env.example
+
+# --- Editors / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Misc ---
+*.log
